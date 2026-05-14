@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Lab Report Analyzer{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">
+                <span class="logo-text">Lab Analyzer</span>
+            </a>
+            <div class="nav-links">
+                <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a>
+                <a href="/analyze" class="nav-link {% if request.path == '/analyze' %}active{% endif %}">Analyze</a>
+                <a href="/history" class="nav-link {% if request.path == '/history' %}active{% endif %}">History</a>
+                <a href="/reference" class="nav-link {% if request.path == '/reference' %}active{% endif %}">Reference</a>
+                <a href="/about" class="nav-link {% if request.path == '/about' %}active{% endif %}">About</a>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+        <div class="mobile-nav" id="mobileNav">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/analyze" class="nav-link">Analyze</a>
+            <a href="/history" class="nav-link">History</a>
+            <a href="/reference" class="nav-link">Reference</a>
+            <a href="/about" class="nav-link">About</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section footer-academic">
+                <div class="footer-aou-badge">Academic Project</div>
+                <p class="footer-institution">Arab Open University — Egypt Branch</p>
+                <p class="footer-faculty-line">Faculty of Computer Studies · Information Technology and Computing Department</p>
+                <div class="footer-project-block">
+                    <p class="footer-project-name">Smart Lab Report Analyzer</p>
+                    <p class="footer-project-tagline">An AI-Powered System for Interpreting Medical Laboratory Reports</p>
+                </div>
+                <ul class="footer-credits">
+                    <li><span class="footer-credit-label">Student</span> Mostafa Mohamed Kamel AwadAllah · ID 22512037</li>
+                    <li><span class="footer-credit-label">Supervisor</span> Dr. Maha Attia</li>
+                    <li><span class="footer-credit-label">Supervisor</span> Dr. Ramadan Babers</li>
+                    <li><span class="footer-credit-label">Submission</span> Final Year Project, May 2026</li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Navigate</h4>
+                <a href="/analyze">Analyze</a>
+                <a href="/reference">Reference</a>
+                <a href="/about">About</a>
+                <a href="/history">History</a>
+            </div>
+            <div class="footer-section">
+                <h4>Notice</h4>
+                <p class="disclaimer-text">Educational use only. Not medical advice — always speak with a qualified healthcare professional.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Smart Lab Report Analyzer · Final Year Project</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

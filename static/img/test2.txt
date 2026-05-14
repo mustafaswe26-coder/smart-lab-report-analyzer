@@ -1,0 +1,34 @@
+Hemoglobin: 6.8 g/dL
+Hematocrit: 28 %
+MCV: 72 fL
+MCH: 21 pg
+MCHC: 29 g/dL
+Neutrophils: 78 %
+Lymphocytes: 16 %
+Monocytes: 4 %
+Eosinophils: 2 %
+Basophils: 0 %
+Platelets: 55000 /uL
+
+Glucose: 168 mg/dL
+BUN: 32 mg/dL
+Creatinine: 1.8 mg/dL
+Calcium: 8.9 mg/dL
+Sodium: 132 mEq/L
+Potassium: 5.8 mEq/L
+Chloride: 95 mEq/L
+Total Protein: 6.1 g/dL
+Albumin: 3.0 g/dL
+Total Bilirubin: 1.7 mg/dL
+AST: 74 U/L
+ALT: 62 U/L
+ALP: 132 U/L
+
+Total Cholesterol: 265 mg/dL
+HDL Cholesterol: 35 mg/dL
+LDL Cholesterol: 180 mg/dL
+Triglycerides: 320 mg/dL
+
+TSH: 8.2 mIU/L
+Vitamin D: 14 ng/mL
+Ferritin: 8 ng/mL

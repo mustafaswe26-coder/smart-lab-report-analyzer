@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Analysis Results - Smart Lab Report Analyzer{% endblock %}
+
+{% block content %}
+<section class="results-section">
+    <div class="container">
+        <div class="results-page-header">
+            <a href="/analyze" class="btn btn-outline">← New Analysis</a>
+            <h1>📊 Report Results</h1>
+        </div>
+
+        {% if report %}
+        <div class="results-summary-card" style="background: {% if report.overall_status == 'normal' %}#f0fdf4{% elif report.overall_status == 'critical' %}#fef2f2{% else %}#fff7ed{% endif %}; border: 2px solid {% if report.overall_status == 'normal' %}#22c55e{% elif report.overall_status == 'critical' %}#ef4444{% else %}#f97316{% endif %};">
+            <div class="results-summary-header">
+                <div>
+                    <h2>Patient: {{ report.patient_name }}</h2>
+                    <p>Date: {{ report.report_date }} | Analyzed: {{ report.analysis_date }} | Gender: {{ report.gender }}</p>
+                </div>
+                <span class="overall-badge" style="background: {% if report.overall_status == 'normal' %}#22c55e{% elif report.overall_status == 'critical' %}#ef4444{% else %}#f97316{% endif %}; color: white;">
+                    {% if report.overall_status == 'normal' %}✅ All Normal
+                    {% elif report.overall_status == 'critical' %}🚨 Critical Alert
+                    {% else %}⚠️ Needs Attention{% endif %}
+                </span>
+            </div>
+            <div class="summary-stats">
+                <div class="summary-stat"><span class="stat-val">{{ report.summary.total_tests }}</span><span class="stat-lbl">Total</span></div>
+                <div class="summary-stat" style="color: #22c55e;"><span class="stat-val">{{ report.summary.normal_count }}</span><span class="stat-lbl">Normal</span></div>
+                <div class="summary-stat" style="color: #eab308;"><span class="stat-val">{{ report.summary.borderline_count }}</span><span class="stat-lbl">Borderline</span></div>
+                <div class="summary-stat" style="color: #f97316;"><span class="stat-val">{{ report.summary.abnormal_count }}</span><span class="stat-lbl">Abnormal</span></div>
+                <div class="summary-stat" style="color: #ef4444;"><span class="stat-val">{{ report.summary.critical_count }}</span><span class="stat-lbl">Critical</span></div>
+            </div>
+        </div>
+
+        {% for panel_name, panel_results in report.panels.items() %}
+        <div class="panel-results-group">
+            <h3 class="panel-group-title">{{ panel_name }} Panel</h3>
+            {% for r in panel_results %}
+            <div class="result-card" style="border-left: 4px solid {{ r.color }};">
+                <div class="result-header">
+                    <div class="result-name-group">
+                        <span class="result-icon">{{ r.icon }}</span>
+                        <span class="result-name">{{ r.matched_test_name or r.test_name }}</span>
+                    </div>
+                    <div class="result-value-group">
+                        <span class="result-value">{{ r.value }}</span>
+                        <span class="result-unit">{{ r.unit or '' }}</span>
+                        <span class="result-badge" style="background: {{ r.bg_color }}; color: {{ r.color }}; border: 1px solid {{ r.color }};">{{ r.status }}</span>
+                    </div>
+                </div>
+                <div class="result-ref-range">
+                    Reference: {{ r.reference_range.low }} - {{ r.reference_range.high }} {{ r.unit or '' }}
+                </div>
+                <div class="result-detail" style="display: block; margin-top: 12px;">
+                    <div class="explanation-section">
+                        <h4>📋 What It Measures</h4>
+                        <p>{{ r.explanation.what_it_measures }}</p>
+                    </div>
+                    <div class="explanation-section">
+                        <h4>📊 What Your Result Means</h4>
+                        <p>{{ r.explanation.what_result_means }}</p>
+                    </div>
+                    {% if r.explanation.possible_causes %}
+                    <div class="explanation-section">
+                        <h4>🔍 Possible Causes</h4>
+                        <ul>{% for c in r.explanation.possible_causes %}<li>{{ c }}</li>{% endfor %}</ul>
+                    </div>
+                    {% endif %}
+                    <div class="explanation-section">
+                        <h4>✅ What To Do</h4>
+                        <ul>{% for a in r.explanation.what_to_do %}<li>{{ a }}</li>{% endfor %}</ul>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="medical-disclaimer-inline">
+            ⚕️ <strong>Medical Disclaimer:</strong> This analysis is for informational purposes only. Consult a healthcare professional for proper medical advice and diagnosis.
+        </div>
+        {% else %}
+        <div class="no-results">
+            <h3>No report found</h3>
+            <p>The requested report could not be found. Please analyze a new report.</p>
+            <a href="/analyze" class="btn btn-primary">Analyze New Report</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

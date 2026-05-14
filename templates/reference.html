@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Reference Ranges - Smart Lab Report Analyzer{% endblock %}
+
+{% block content %}
+<section class="reference-section">
+    <div class="container">
+        <h1 class="section-title">📖 Reference Ranges Database</h1>
+        <p class="section-subtitle">Complete database of medical test reference ranges across 11 panels</p>
+
+        <div class="reference-search">
+            <input type="text" id="testSearch" placeholder="Search test name or abbreviation..." class="form-input" oninput="filterTests()">
+        </div>
+
+        {% for panel_name, tests in panels.items() %}
+        <div class="panel-section" data-panel="{{ panel_name }}">
+            <h2 class="panel-title" onclick="togglePanel('panel-{{ loop.index }}')">
+                <span>{{ panel_name }} Panel</span>
+                <span class="panel-toggle">▼</span>
+            </h2>
+            <div id="panel-{{ loop.index }}" class="panel-content">
+                <div class="ref-table-container">
+                    <table class="ref-table">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Abbreviations</th>
+                                <th>Unit</th>
+                                <th>Low</th>
+                                <th>High</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for test in all_tests %}
+                            {% if test.panel == panel_name %}
+                            <tr class="test-row" data-name="{{ test.name|lower }} {{ test.abbreviations|join(' ')|lower }}">
+                                <td class="test-name-cell">{{ test.name }}</td>
+                                <td class="abbr-cell">{{ test.abbreviations|join(', ') }}</td>
+                                <td class="unit-cell">{{ test.unit }}</td>
+                                <td class="low-cell">{{ test.low }}</td>
+                                <td class="high-cell">{{ test.high }}</td>
+                                <td class="desc-cell">{{ test.description }}</td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePanel(id) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+}
+
+function filterTests() {
+    const query = document.getElementById('testSearch').value.toLowerCase();
+    document.querySelectorAll('.test-row').forEach(row => {
+        const name = row.getAttribute('data-name').toLowerCase();
+        row.style.display = name.includes(query) ? '' : 'none';
+    });
+    // Show/hide panel sections
+    document.querySelectorAll('.panel-section').forEach(section => {
+        const visibleRows = section.querySelectorAll('.test-row:not([style*="display: none"])');
+        section.style.display = visibleRows.length > 0 ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

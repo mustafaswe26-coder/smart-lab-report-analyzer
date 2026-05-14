@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Report History - Smart Lab Report Analyzer{% endblock %}
+
+{% block content %}
+<section class="history-section">
+    <div class="container">
+        <h1 class="section-title">📋 Report History</h1>
+        <p class="section-subtitle">View your previously analyzed lab reports</p>
+
+        {% if reports %}
+        <div class="history-list">
+            {% for report in reports %}
+            <div class="history-card" onclick="window.location='/results/{{ report.id }}'">
+                <div class="history-card-header">
+                    <div>
+                        <h3>{{ report.patient_name }}</h3>
+                        <p class="history-date">{{ report.analysis_date }}</p>
+                    </div>
+                    <span class="history-badge {% if report.overall_status == 'normal' %}badge-normal{% elif report.overall_status == 'critical' %}badge-critical{% else %}badge-attention{% endif %}">
+                        {% if report.overall_status == 'normal' %}✅ Normal
+                        {% elif report.overall_status == 'critical' %}🚨 Critical
+                        {% else %}⚠️ Attention{% endif %}
+                    </span>
+                </div>
+                <div class="history-card-stats">
+                    <span>{{ report.summary.total_tests }} tests</span>
+                    <span style="color: #22c55e;">{{ report.summary.normal_count }} normal</span>
+                    {% if report.summary.abnormal_count > 0 %}
+                    <span style="color: #f97316;">{{ report.summary.abnormal_count }} abnormal</span>
+                    {% endif %}
+                    {% if report.summary.critical_count > 0 %}
+                    <span style="color: #ef4444;">{{ report.summary.critical_count }} critical</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-results">
+            <div class="no-results-icon">📂</div>
+            <h3>No Reports Yet</h3>
+            <p>Analyze your first lab report to see it here.</p>
+            <a href="/analyze" class="btn btn-primary">Analyze Report</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

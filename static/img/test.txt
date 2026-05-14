@@ -1,0 +1,56 @@
+====================================================
+            MEDICAL LABORATORY REPORT
+====================================================
+
+Patient Name: Lina Mahmoud
+Patient ID: 874563
+Age: 46
+Gender: Female
+Date: 2026-04-30
+
+----------------------------------------------------
+                COMPLETE BLOOD COUNT
+----------------------------------------------------
+Test Name              Result        Reference Range
+----------------------------------------------------
+Hemoglobin (Hb)        6.8 g/dL      12.0 – 16.0 g/dL
+RBC Count              3.9 x10^6/uL  4.2 – 5.4 x10^6/uL
+WBC Count              11.8 x10^3/uL 4.0 – 10.0 x10^3/uL
+Platelets              55 x10^3/uL   150 – 450 x10^3/uL
+
+----------------------------------------------------
+            METABOLIC PANEL (CMP)
+----------------------------------------------------
+Test Name              Result        Reference Range
+----------------------------------------------------
+Glucose (Fasting)      32 mg/dL      70 – 100 mg/dL
+Creatinine             2.9 mg/dL     0.6 – 1.2 mg/dL
+BUN                    48 mg/dL      7 – 20 mg/dL
+Calcium                11.8 mg/dL    8.5 – 10.5 mg/dL
+Sodium (Na)            118 mmol/L    135 – 145 mmol/L
+Potassium (K)          6.8 mmol/L    3.5 – 5.0 mmol/L
+Chloride               104 mmol/L    96 – 106 mmol/L
+
+----------------------------------------------------
+                LIPID PROFILE
+----------------------------------------------------
+Test Name              Result        Reference Range
+----------------------------------------------------
+Total Cholesterol      265 mg/dL     < 200 mg/dL
+HDL Cholesterol        35 mg/dL      40 – 100 mg/dL
+LDL Cholesterol        170 mg/dL     < 100 mg/dL
+Triglycerides          320 mg/dL     < 150 mg/dL
+
+----------------------------------------------------
+                HORMONAL TESTS
+----------------------------------------------------
+Test Name              Result        Reference Range
+----------------------------------------------------
+TSH                    8.5 mIU/L     0.4 – 4.0 mIU/L
+Vitamin D              9 ng/mL       30 – 100 ng/mL
+
+----------------------------------------------------
+Notes:
+- Values marked outside reference range may require medical attention.
+- This report is for testing purposes only.
+====================================================

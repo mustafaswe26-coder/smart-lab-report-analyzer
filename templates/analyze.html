@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+{% block title %}Analyze Lab Report - Smart Lab Report Analyzer{% endblock %}
+
+{% block content %}
+<section class="analyze-section">
+    <div class="container">
+        <div class="analyze-header">
+            <h1>Analyze lab report</h1>
+            <p>Upload a photo for OCR, paste text, or load a sample — then run analysis.</p>
+        </div>
+
+        <div class="analyze-layout">
+            <div class="analyze-input-panel">
+                <div class="input-card">
+                    <h3>Patient information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="patientName">Patient name</label>
+                            <input type="text" id="patientName" placeholder="Optional" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="reportDate">Report date</label>
+                            <input type="date" id="reportDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label for="patientGender">Gender</label>
+                            <select id="patientGender" class="form-input">
+                                <option value="">Not specified</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-card ocr-card">
+                    <h3>Scan from image (OCR)</h3>
+                    <p class="input-hint">Use a sharp, well-lit photo of your printed report. Recognition runs in your browser; the image is not uploaded to our server.</p>
+                    <div id="ocrDropzone" class="ocr-dropzone" role="button" tabindex="0" aria-label="Upload lab report image">
+                        <p class="ocr-dropzone-title">Drop an image here</p>
+                        <p class="ocr-dropzone-sub">PNG, JPG, or HEIC-style captures supported via your browser</p>
+                        <div class="ocr-dropzone-actions">
+                            <button type="button" class="btn btn-primary btn-ocr" id="ocrPickBtn">Choose file</button>
+                        </div>
+                    </div>
+                    <input type="file" id="ocrFileInput" accept="image/*" hidden>
+                    <div id="ocrPreviewWrap" class="ocr-preview-wrap">
+                        <img id="ocrPreviewImg" class="ocr-preview-img" alt="Report preview">
+                    </div>
+                    <div id="ocrProgressWrap" class="ocr-progress-wrap" style="display: none;">
+                        <div class="ocr-progress-bar"><div id="ocrProgressFill" class="ocr-progress-fill"></div></div>
+                        <p id="ocrProgressText" class="ocr-progress-text"></p>
+                    </div>
+                    <div class="ocr-option-row">
+                        <label><input type="checkbox" id="ocrAutoAnalyze"> Analyze automatically after extraction</label>
+                    </div>
+                </div>
+
+                <div class="input-card">
+                    <h3>Lab report text</h3>
+                    <p class="input-hint">You can edit OCR output here. Supported patterns include labels with values, units, and ranges.</p>
+                    <textarea id="labReportText" class="form-textarea" rows="14"
+                        placeholder="Example:
+WBC: 12500 /uL [4500-11000]
+Hemoglobin: 11.5 g/dL [12.0-17.5]
+Glucose: 145 mg/dL [70-100]"></textarea>
+
+                    <div class="input-actions">
+                        <button id="analyzeBtn" type="button" class="btn btn-primary btn-lg" onclick="analyzeReport()">
+                            Analyze report
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="clearInput()">Clear text</button>
+                    </div>
+                </div>
+
+                <div class="input-card">
+                    <h3>Sample reports</h3>
+                    <p class="input-hint">Try the analyzer with demo data</p>
+                    <div class="sample-buttons">
+                        <button type="button" class="btn btn-sample" onclick="loadSample('cbc')">CBC</button>
+                        <button type="button" class="btn btn-sample" onclick="loadSample('cmp')">CMP</button>
+                        <button type="button" class="btn btn-sample" onclick="loadSample('lipid')">Lipid</button>
+                        <button type="button" class="btn btn-sample" onclick="loadSample('thyroid')">Thyroid</button>
+                        <button type="button" class="btn btn-sample" onclick="loadSample('diabetes')">Diabetes</button>
+                        <button type="button" class="btn btn-sample btn-sample-full" onclick="loadSample('full')">Full demo</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analyze-results-panel" id="resultsPanel" style="display: none;">
+                <div id="resultsContent"></div>
+            </div>
+        </div>
+
+        <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+            <div class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Analyzing report…</p>
+                <p class="loading-sub">Classification and summaries</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+async function loadSample(type) {
+    try {
+        const response = await fetch('/api/sample', { method: 'POST' });
+        const samples = await response.json();
+        if (samples[type]) {
+            document.getElementById('labReportText').value = samples[type];
+            showToast('Sample loaded', 'success');
+        }
+    } catch (e) {
+        showToast('Could not load sample', 'error');
+    }
+}
+
+function clearInput() {
+    document.getElementById('labReportText').value = '';
+    document.getElementById('resultsPanel').style.display = 'none';
+    const wrap = document.getElementById('ocrPreviewWrap');
+    const img = document.getElementById('ocrPreviewImg');
+    if (wrap && img) {
+        wrap.classList.remove('visible');
+        img.removeAttribute('src');
+    }
+}
+
+async function analyzeReport() {
+    const text = document.getElementById('labReportText').value.trim();
+    if (!text) {
+        showToast('Add report text or scan an image first', 'error');
+        return;
+    }
+
+    const gender = document.getElementById('patientGender').value || null;
+    const patientName = document.getElementById('patientName').value || 'Unknown';
+    const reportDate = document.getElementById('reportDate').value || new Date().toISOString().split('T')[0];
+
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    document.getElementById('resultsPanel').style.display = 'none';
+
+    try {
+        const response = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, gender, patient_name: patientName, report_date: reportDate })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showToast(data.error || 'Analysis failed', 'error');
+            return;
+        }
+
+        displayResults(data);
+        showToast('Analysis complete', 'success');
+    } catch (e) {
+        showToast('Analysis failed: ' + e.message, 'error');
+    } finally {
+        document.getElementById('loadingOverlay').style.display = 'none';
+    }
+}
+
+function displayResults(data) {
+    const panel = document.getElementById('resultsPanel');
+    panel.style.display = 'block';
+
+    const overallColors = {
+        'normal': { bg: '#ecfdf5', border: '#34c759', text: '#1d4935' },
+        'attention': { bg: '#fff8f0', border: '#ff9500', text: '#7a4c11' },
+        'critical': { bg: '#fff5f5', border: '#ff3b30', text: '#8b2924' }
+    };
+    const oc = overallColors[data.overall_status] || overallColors['normal'];
+
+    let html = `
+        <div class="results-summary-card" style="background: ${oc.bg}; border: 1px solid ${oc.border};">
+            <div class="results-summary-header">
+                <h2>Results</h2>
+                <span class="overall-badge" style="background: ${oc.border}; color: white;">
+                    ${data.overall_status === 'normal' ? 'Overall OK' : data.overall_status === 'attention' ? 'Needs attention' : 'Critical — seek care'}
+                </span>
+            </div>
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <span class="stat-val">${data.summary.total_tests}</span>
+                    <span class="stat-lbl">Tests</span>
+                </div>
+                <div class="summary-stat" style="color: #34c759;">
+                    <span class="stat-val">${data.summary.normal_count}</span>
+                    <span class="stat-lbl">Normal</span>
+                </div>
+                <div class="summary-stat" style="color: #ff9f0a;">
+                    <span class="stat-val">${data.summary.borderline_count}</span>
+                    <span class="stat-lbl">Borderline</span>
+                </div>
+                <div class="summary-stat" style="color: #ff9500;">
+                    <span class="stat-val">${data.summary.abnormal_count}</span>
+                    <span class="stat-lbl">Abnormal</span>
+                </div>
+                <div class="summary-stat" style="color: #ff3b30;">
+                    <span class="stat-val">${data.summary.critical_count}</span>
+                    <span class="stat-lbl">Critical</span>
+                </div>
+            </div>
+        </div>
+    `;
+
+    html += `<div class="results-list">`;
+    data.results.forEach((r, idx) => {
+        html += `
+            <div class="result-card" style="border-left: 4px solid ${r.color};" onclick="toggleDetail('detail-${idx}')">
+                <div class="result-header">
+                    <div class="result-name-group">
+                        <span class="result-icon">${r.icon}</span>
+                        <span class="result-name">${r.matched_test_name || r.test_name}</span>
+                        ${r.test_name !== r.matched_test_name ? `<span class="result-original-name">(${r.test_name})</span>` : ''}
+                    </div>
+                    <div class="result-value-group">
+                        <span class="result-value">${r.value}</span>
+                        <span class="result-unit">${r.unit || ''}</span>
+                        <span class="result-badge" style="background: ${r.bg_color}; color: ${r.color}; border: 1px solid ${r.color};">${r.status}</span>
+                    </div>
+                </div>
+                <div class="result-ref-range">
+                    Reference: ${r.reference_range.low} - ${r.reference_range.high} ${r.unit || ''}
+                    ${r.critical_range ? ` | Critical: ${r.critical_range.low || 'N/A'} - ${r.critical_range.high || 'N/A'}` : ''}
+                </div>
+                ${r.is_borderline ? '<div class="result-borderline-note">Near normal boundary</div>' : ''}
+                <div id="detail-${idx}" class="result-detail" style="display: none;">
+                    <div class="explanation-section">
+                        <h4>What it measures</h4>
+                        <p>${r.explanation.what_it_measures}</p>
+                    </div>
+                    <div class="explanation-section">
+                        <h4>What your result suggests</h4>
+                        <p>${r.explanation.what_result_means}</p>
+                    </div>
+                    ${r.explanation.possible_causes.length > 0 ? `
+                    <div class="explanation-section">
+                        <h4>Possible causes</h4>
+                        <ul>${r.explanation.possible_causes.map(c => `<li>${c}</li>`).join('')}</ul>
+                    </div>` : ''}
+                    <div class="explanation-section">
+                        <h4>What to do</h4>
+                        <ul>${r.explanation.what_to_do.map(a => `<li>${a}</li>`).join('')}</ul>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    html += `</div>`;
+
+    if (data.report_id) {
+        html += `<div class="results-footer">
+            <a href="/results/${data.report_id}" class="btn btn-outline">Open full report</a>
+            <p class="results-note">Report ID: ${data.report_id}</p>
+        </div>`;
+    }
+
+    document.getElementById('resultsContent').innerHTML = html;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function toggleDetail(id) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+}
+
+(function setupOcr() {
+    const drop = document.getElementById('ocrDropzone');
+    const input = document.getElementById('ocrFileInput');
+    const pick = document.getElementById('ocrPickBtn');
+    if (!drop || !input || !pick) return;
+
+    function handleFiles(files) {
+        const file = files && files[0];
+        if (!file || !file.type.startsWith('image/')) {
+            showToast('Please choose an image file', 'error');
+            return;
+        }
+        const previewWrap = document.getElementById('ocrPreviewWrap');
+        const previewImg = document.getElementById('ocrPreviewImg');
+        const url = URL.createObjectURL(file);
+        previewImg.src = url;
+        previewWrap.classList.add('visible');
+        runOcrOnFile(file).finally(() => URL.revokeObjectURL(url));
+    }
+
+    pick.addEventListener('click', (e) => {
+        e.stopPropagation();
+        input.click();
+    });
+    drop.addEventListener('click', (e) => {
+        if (e.target !== pick && !pick.contains(e.target)) input.click();
+    });
+    drop.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            input.click();
+        }
+    });
+
+    ['dragenter', 'dragover'].forEach((ev) => {
+        drop.addEventListener(ev, (e) => {
+            e.preventDefault();
+            drop.classList.add('ocr-dragover');
+        });
+    });
+    ['dragleave', 'drop'].forEach((ev) => {
+        drop.addEventListener(ev, (e) => {
+            e.preventDefault();
+            drop.classList.remove('ocr-dragover');
+        });
+    });
+    drop.addEventListener('drop', (e) => {
+        handleFiles(e.dataTransfer.files);
+    });
+    input.addEventListener('change', () => handleFiles(input.files));
+
+    async function runOcrOnFile(file) {
+        if (typeof Tesseract === 'undefined') {
+            showToast('OCR library unavailable — check your connection', 'error');
+            return;
+        }
+
+        const progressWrap = document.getElementById('ocrProgressWrap');
+        const progressFill = document.getElementById('ocrProgressFill');
+        const progressText = document.getElementById('ocrProgressText');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+
+        progressWrap.style.display = 'block';
+        progressFill.style.width = '0%';
+        progressText.textContent = 'Preparing OCR…';
+        if (analyzeBtn) analyzeBtn.disabled = true;
+
+        const worker = await Tesseract.createWorker('eng', 1, {
+            logger(m) {
+                if (m.status === 'recognizing text') {
+                    const p = Math.min(100, Math.round((m.progress || 0) * 100));
+                    progressFill.style.width = p + '%';
+                    progressText.textContent = 'Reading text — ' + p + '%';
+                } else if (m.status === 'loading tesseract core') {
+                    progressText.textContent = 'Loading OCR core…';
+                } else if (m.status === 'loading language traineddata') {
+                    progressText.textContent = 'Loading language data…';
+                } else if (m.status === 'initializing api') {
+                    progressText.textContent = 'Initializing…';
+                }
+            }
+        });
+
+        try {
+            const { data: { text } } = await worker.recognize(file);
+            const cleaned = (text || '').trim();
+            document.getElementById('labReportText').value = cleaned;
+            if (!cleaned) {
+                showToast('No text detected — try a clearer photo', 'error');
+                return;
+            }
+            showToast('Text extracted — review or analyze', 'success');
+            const auto = document.getElementById('ocrAutoAnalyze');
+            if (auto && auto.checked) {
+                await analyzeReport();
+            }
+        } catch (err) {
+            showToast('OCR failed: ' + (err.message || String(err)), 'error');
+        } finally {
+            await worker.terminate();
+            progressWrap.style.display = 'none';
+            progressFill.style.width = '0%';
+            if (analyzeBtn) analyzeBtn.disabled = false;
+        }
+    }
+})();
+</script>
+{% endblock %}

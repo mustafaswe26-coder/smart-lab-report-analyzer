@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Smart Lab Report Analyzer - Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-bg-animation" aria-hidden="true"></div>
+    <div class="hero-content">
+        <div class="hero-badge">Final Year Project · May 2026</div>
+        <h1 class="hero-title">
+            Smart Lab Report<br>
+            <span class="gradient-text">Analyzer</span>
+        </h1>
+        <p class="hero-subtitle">
+            Interpret lab results with clarity — paste text, or scan a report image. Classification and explanations run locally in your session for responsive, private analysis.
+        </p>
+        <div class="hero-actions">
+            <a href="/analyze" class="btn btn-primary btn-lg">
+                <span class="btn-icon">📊</span> Analyze Report Now
+            </a>
+            <a href="/reference" class="btn btn-secondary btn-lg">
+                <span class="btn-icon">📖</span> Browse Reference Ranges
+            </a>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-item">
+                <span class="stat-number">40+</span>
+                <span class="stat-label">Medical Tests</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">11</span>
+                <span class="stat-label">Test Panels</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">5</span>
+                <span class="stat-label">Severity Levels</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">100%</span>
+                <span class="stat-label">Offline Ready</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="container">
+        <h2 class="section-title">How it works</h2>
+        <p class="section-subtitle">From input to readable summary in five steps</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-number">1</div>
+                <div class="feature-icon">📝</div>
+                <h3>Input</h3>
+                <p>Paste report text or use OCR on an image — standard lab layouts parse reliably when the scan is sharp.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">2</div>
+                <div class="feature-icon">🔍</div>
+                <h3>Extraction</h3>
+                <p>Advanced NLP parsing engine extracts test names, values, units, and reference ranges using multiple regex pattern matching strategies with fuzzy lookup.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">3</div>
+                <div class="feature-icon">⚖️</div>
+                <h3>Classification</h3>
+                <p>Each result is classified into one of 5 severity levels: NORMAL, BORDERLINE, LOW/HIGH, or CRITICAL using gender-specific reference ranges.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">4</div>
+                <div class="feature-icon">💡</div>
+                <h3>Interpretation</h3>
+                <p>Patient-friendly explanations are generated for every abnormal result, including what it measures, possible causes, and recommended actions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-number">5</div>
+                <div class="feature-icon">📊</div>
+                <h3>Display</h3>
+                <p>Results are presented in a clear, color-coded dashboard with panel grouping, severity badges, summary statistics, and detailed explanations.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="severity-levels">
+    <div class="container">
+        <h2 class="section-title">5-Level Severity Classification</h2>
+        <p class="section-subtitle">Every test result is categorized with precise severity classification</p>
+        <div class="severity-grid">
+            <div class="severity-card severity-normal">
+                <div class="severity-icon">✅</div>
+                <h3>NORMAL</h3>
+                <p>Result is within the expected reference range for a healthy individual. No action required.</p>
+            </div>
+            <div class="severity-card severity-borderline">
+                <div class="severity-icon">⚠️</div>
+                <h3>BORDERLINE</h3>
+                <p>Result is near the boundary of the normal range (within 5%). May warrant monitoring or follow-up.</p>
+            </div>
+            <div class="severity-card severity-abnormal">
+                <div class="severity-icon">⬇️⬆️</div>
+                <h3>LOW / HIGH</h3>
+                <p>Result is outside the normal range. Indicates a clinically significant deviation requiring medical attention.</p>
+            </div>
+            <div class="severity-card severity-critical">
+                <div class="severity-icon">🚨</div>
+                <h3>CRITICAL</h3>
+                <p>Result is at a critically dangerous level. Requires immediate medical attention and emergency evaluation.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="panels-preview">
+    <div class="container">
+        <h2 class="section-title">Supported Test Panels</h2>
+        <p class="section-subtitle">Comprehensive coverage across 11 medical test panels</p>
+        <div class="panels-grid">
+            <div class="panel-card"><span class="panel-icon">🩸</span><h4>CBC</h4><p>Complete Blood Count</p></div>
+            <div class="panel-card"><span class="panel-icon">⚡</span><h4>BMP</h4><p>Basic Metabolic Panel</p></div>
+            <div class="panel-card"><span class="panel-icon">🔬</span><h4>CMP</h4><p>Comprehensive Metabolic Panel</p></div>
+            <div class="panel-card"><span class="panel-icon">💧</span><h4>Lipid</h4><p>Lipid Panel</p></div>
+            <div class="panel-card"><span class="panel-icon">🦋</span><h4>Thyroid</h4><p>Thyroid Function Panel</p></div>
+            <div class="panel-card"><span class="panel-icon">🍬</span><h4>Diabetes</h4><p>HbA1c & Glucose</p></div>
+            <div class="panel-card"><span class="panel-icon">🔩</span><h4>Iron</h4><p>Iron Studies Panel</p></div>
+            <div class="panel-card"><span class="panel-icon">🩹</span><h4>Coagulation</h4><p>Clotting Studies</p></div>
+            <div class="panel-card"><span class="panel-icon">☀️</span><h4>Vitamins</h4><p>Vitamin D, B12, Folate</p></div>
+            <div class="panel-card"><span class="panel-icon">❤️</span><h4>Cardiac</h4><p>Cardiac & Inflammatory</p></div>
+            <div class="panel-card"><span class="panel-icon">🧪</span><h4>Urinalysis</h4><p>Urine Analysis</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="medical-disclaimer-section">
+    <div class="container">
+        <div class="disclaimer-box">
+            <div class="disclaimer-icon">⚕️</div>
+            <h3>Medical Disclaimer</h3>
+            <p>This tool is designed for <strong>educational and informational purposes only</strong>. It does not provide medical advice, diagnosis, or treatment. The analysis results should not be used as a substitute for professional medical judgment. Always consult with a qualified healthcare provider for proper interpretation of laboratory results and medical decisions. If you have critically abnormal results, seek immediate medical attention.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
